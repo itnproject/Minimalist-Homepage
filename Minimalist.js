@@ -306,8 +306,8 @@ const _extApi = (function() {
 function onCustomQuickEngineClick() {
     var customEngines = SyncStorage.getItem('customEngines', []);
     if (customEngines.length === 0) {
-        var settingsBtn = document.getElementById('settingsBtn');
-        if(settingsBtn) settingsBtn.click();
+        var settingsBtn = document.getElementById('modernUiSettingsBtn');
+        if(settingsBtn && !settingsBtn.classList.contains('expanded')) settingsBtn.click();
         setTimeout(function() {
             var sidebar = document.querySelector('.settings-sidebar ul');
             if(sidebar) {
@@ -324,8 +324,8 @@ function onCustomQuickEngineClick() {
                         if(arr.length>0) {
                             SyncStorage.setItem('searchEngine','custom_0');
                             if(typeof setSearchEngine==='function') setSearchEngine('custom_0');
-                            var settingsModal = document.getElementById('settingsModal');
-                            if(settingsModal) settingsModal.style.display='none';
+                            var settingsPanel = document.getElementById('modernUiSettingsBtn');
+                            if(settingsPanel) settingsPanel.classList.remove('expanded');
                         }
                     }, 200);
                     addBtn.removeEventListener('click', handler);
@@ -565,6 +565,13 @@ document.addEventListener('DOMContentLoaded', function() {
                         expandDirInput.value = expandDir;
                     }
                 }
+                if (section === 'sygxing') {
+                    if (latestRelease) {
+                        renderUpdateInfo(latestRelease, compareVersion(latestRelease.tag_name || latestRelease.name, CURRENT_VERSION));
+                    } else if (!updateChecked) {
+                        fetchLatestRelease();
+                    }
+                }
             }
         });
     }
@@ -637,6 +644,32 @@ function showToast(message) {
     setTimeout(() => {
         toast.classList.remove('visible');
     }, 2000);
+}
+
+let updateNoticeTimer = null;
+function showUpdateNotice(title, message, url) {
+    const notice = document.getElementById('updateNotice');
+    if (!notice) return;
+    notice.querySelector('.update-notice-title').textContent = title;
+    notice.querySelector('.update-notice-msg').textContent = message;
+    const btn = notice.querySelector('.update-notice-btn');
+    if (url) {
+        btn.href = url;
+        btn.target = '_blank';
+        btn.style.display = '';
+    } else {
+        btn.style.display = 'none';
+    }
+    notice.classList.add('visible');
+    clearTimeout(updateNoticeTimer);
+    updateNoticeTimer = setTimeout(() => {
+        notice.classList.remove('visible');
+    }, 6000);
+    notice.querySelector('.update-notice-close').onclick = function(e) {
+        e.stopPropagation();
+        notice.classList.remove('visible');
+        clearTimeout(updateNoticeTimer);
+    };
 }
 
 function populateQuickNav() {
@@ -715,14 +748,31 @@ function removeLink(index) {
 let modal, modalTitle, linkForm, editIndexInput, linkNameInput, linkUrlInput;
 
 function setModalOrigin(modalEl, btnEl) {
-    if (!modalEl || !btnEl) return;
+    if (!modalEl) return;
     const content = modalEl.querySelector('.modal-content');
     if (!content) return;
-    const rect = content.getBoundingClientRect();
-    const btnRect = btnEl.getBoundingClientRect();
-    const originX = ((btnRect.left + btnRect.width / 2) - rect.left) / rect.width * 100;
-    const originY = ((btnRect.top + btnRect.height / 2) - rect.top) / rect.height * 100;
-    content.style.transformOrigin = `${originX.toFixed(1)}% ${originY.toFixed(1)}%`;
+    content.style.transformOrigin = '50% 100%';
+}
+
+function playModalIn(triggerEl) {
+    if (!modal) return;
+    if (modal._closeHandler) {
+        const c = modal.querySelector('.modal-content');
+        if (c) c.removeEventListener('animationend', modal._closeHandler);
+        modal._closeHandler = null;
+    }
+    delete modal.dataset.closing;
+    modal.classList.remove('closing', 'show');
+    if (modal.style.display !== 'block') {
+        modal.style.display = 'block';
+        void modal.offsetWidth;
+    }
+    const content = modal.querySelector('.modal-content');
+    if (content) {
+        content.getAnimations().forEach(a => a.cancel());
+        void content.offsetWidth;
+    }
+    modal.classList.add('show');
 }
 
 function openAddModal(triggerEl) {
@@ -730,12 +780,7 @@ function openAddModal(triggerEl) {
     modalTitle.textContent = "添加快捷导航";
     linkForm.reset();
     editIndexInput.value = "";
-    modal.style.display = "block";
-    modal.classList.remove('closing');
-    setModalOrigin(modal, triggerEl || document.getElementById('addLinkBtn'));
-    requestAnimationFrame(() => {
-        modal.classList.add('show');
-    });
+    playModalIn(triggerEl);
 }
 
 function openEditModal(index, triggerEl) {
@@ -745,23 +790,46 @@ function openEditModal(index, triggerEl) {
         linkNameInput.value = link.name;
         linkUrlInput.value = link.url;
         editIndexInput.value = index;
-        modal.style.display = "block";
-        modal.classList.remove('closing');
-        setModalOrigin(modal, triggerEl || modal);
-        requestAnimationFrame(() => {
-            modal.classList.add('show');
-        });
+        playModalIn(triggerEl);
     }
 }
 
 function closeModal() {
     if (!modal) return;
+    if (modal.style.display === 'none' || modal.style.display === '') return;
+    if (modal.dataset.closing === '1') return;
+    const content = modal.querySelector('.modal-content');
+    if (!content) {
+        modal.style.display = 'none';
+        return;
+    }
+    modal.dataset.closing = '1';
+    if (modal._closeHandler) {
+        content.removeEventListener('animationend', modal._closeHandler);
+        modal._closeHandler = null;
+    }
     modal.classList.remove('show');
+    void content.offsetWidth;
     modal.classList.add('closing');
-    setTimeout(() => {
-        modal.style.display = "none";
+    const finish = function() {
+        if (modal._closeHandler) {
+            content.removeEventListener('animationend', modal._closeHandler);
+            modal._closeHandler = null;
+        }
+        modal.style.display = 'none';
         modal.classList.remove('closing');
-    }, 340);
+        delete modal.dataset.closing;
+    };
+    modal._closeHandler = function(e) {
+        if (e.target !== content) return;
+        if (e.animationName !== 'linkModalOut') return;
+        finish();
+    };
+    content.addEventListener('animationend', modal._closeHandler);
+    setTimeout(function() {
+        if (modal.dataset.closing !== '1') return;
+        finish();
+    }, 600);
 }
 
 function renderSearchHistory() {
@@ -948,7 +1016,7 @@ document.addEventListener('DOMContentLoaded', () => {
     linkUrlInput = document.getElementById("linkUrl");
 
     const addBtn = document.getElementById("addLinkBtn");
-    const closeBtn = document.querySelector(".close");
+    const closeBtn = document.querySelector("#linkModal .close");
     const cancelBtn = document.getElementById("cancelBtn");
     const saveBtn = document.getElementById("saveLinkBtn");
     const searchInput = document.getElementById('searchInput');
@@ -971,10 +1039,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const url = linkUrlInput.value.trim();
                 const index = editIndexInput.value;
 
-                let fullUrl = url;
-                if (!/^https?:\/\//i.test(url)) {
-                    fullUrl = 'https://' + url;
-                }
+                let fullUrl = /^[a-z][a-z0-9+.-]*:/i.test(url) ? url : 'https://' + url;
 
                 if (index === "") {
                     if (customLinks.length >= 14) {
@@ -1098,36 +1163,66 @@ if (resetBgBtn) {
 }
 
 const settingsClose = document.querySelector('#settingsModal .close');
-const settingsBtn = document.getElementById('settingsBtn');
+const settingsPanelClose = document.querySelector('#settingsModal .settings-close');
 const settingsModal = document.getElementById('settingsModal');
+const settingsPanelBtn = document.getElementById('modernUiSettingsBtn');
+const settingsBtnTitle = settingsPanelBtn ? settingsPanelBtn.title : '';
 
-function openSettingsModal() {
-    if (!settingsModal) return;
-    settingsModal.style.display = 'block';
-    settingsModal.classList.remove('closing');
-    setModalOrigin(settingsModal, document.getElementById('modernUiSettingsBtn') || settingsBtn);
-    requestAnimationFrame(() => {
-        settingsModal.classList.add('show');
-        const sidebar = settingsModal.querySelector('.settings-sidebar ul');
-        if (sidebar) {
-            const firstItem = sidebar.querySelector('li');
-            if (firstItem) firstItem.click();
-        }
+var settingsAnimTimer = null;
+
+function lockSettingsScroll() {
+    if (!settingsPanelBtn) return;
+    settingsPanelBtn.classList.add('animating');
+    clearTimeout(settingsAnimTimer);
+    settingsAnimTimer = setTimeout(function() {
+        settingsPanelBtn.classList.remove('animating');
+    }, 600);
+}
+
+function openSettingsPanel() {
+    if (!settingsPanelBtn) return;
+    lockSettingsScroll();
+    settingsPanelBtn.classList.add('expanded');
+    settingsPanelBtn.title = '';
+    var sidebar = settingsModal ? settingsModal.querySelector('.settings-sidebar ul') : null;
+    var current = sidebar ? (sidebar.querySelector('li[data-section="cgsz"]') || sidebar.querySelector('li.active') || sidebar.querySelector('li')) : null;
+    requestAnimationFrame(function() {
+        if (settingsPanelBtn && settingsPanelBtn.classList.contains('expanded') && current) current.click();
     });
 }
-function closeSettingsModal() {
-    if (!settingsModal) return;
-    settingsModal.classList.remove('show');
-    settingsModal.classList.add('closing');
-    setTimeout(() => {
-        settingsModal.style.display = 'none';
-        settingsModal.classList.remove('closing');
-    }, 300);
+
+function closeSettingsPanel() {
+    if (!settingsPanelBtn) return;
+    lockSettingsScroll();
+    settingsPanelBtn.classList.remove('expanded');
+    settingsPanelBtn.title = settingsBtnTitle;
 }
-if (settingsBtn) settingsBtn.onclick = openSettingsModal;
-if (settingsClose) settingsClose.onclick = closeSettingsModal;
-const modernUiSettingsBtn = document.getElementById('modernUiSettingsBtn');
-if (modernUiSettingsBtn) modernUiSettingsBtn.onclick = openSettingsModal;
+
+function toggleSettingsPanel() {
+    if (!settingsPanelBtn) return;
+    if (settingsPanelBtn.classList.contains('expanded')) {
+        closeSettingsPanel();
+    } else {
+        openSettingsPanel();
+    }
+}
+
+if (settingsPanelBtn) settingsPanelBtn.addEventListener('click', function(e) {
+    if (settingsPanelBtn.classList.contains('expanded')) {
+        if (!e.target.closest('.btn-content')) closeSettingsPanel();
+    } else {
+        openSettingsPanel();
+    }
+});
+if (settingsPanelClose) settingsPanelClose.addEventListener('click', function(e) {
+    e.stopPropagation();
+    closeSettingsPanel();
+});
+const settingsReloadBtn = document.getElementById('settingsReloadBtn');
+if (settingsReloadBtn) settingsReloadBtn.addEventListener('click', function(e) {
+    e.stopPropagation();
+    location.reload();
+});
 const modernUiMusicBtn = document.getElementById('modernUiMusicBtn');
 const musicClose = document.getElementById('musicClose');
 const musicAdd = document.getElementById('musicAdd');
@@ -1381,8 +1476,11 @@ async function addMusicFile(file) {
 }
 
 if (modernUiMusicBtn) {
-    initMusicDB().then(() => {
-        console.log('Music DB initialized');
+    const musicReady = initMusicDB().then(() => {
+        return getAllSongs();
+    }).then(songs => {
+        cachedSongs = songs;
+        if (songs.length > 0 || musicBody) renderMusicList();
     }).catch(e => {
         console.error('Failed to initialize music DB:', e);
     });
@@ -1397,9 +1495,11 @@ if (modernUiMusicBtn) {
             modernUiMusicBtn.classList.add('expanded');
             modernUiMusicBtn.title = '';
             if (cachedSongs.length === 0) {
-                renderMusicList(true);
-            } else {
-                renderMusicList();
+                musicReady.then(() => {
+                    if (modernUiMusicBtn.classList.contains('expanded') && cachedSongs.length === 0) {
+                        renderMusicList();
+                    }
+                });
             }
         }
     });
@@ -1508,99 +1608,152 @@ document.addEventListener('click', function(e) {
         modernUiMusicBtn.classList.remove('expanded');
         modernUiMusicBtn.title = '';
     }
+    if (settingsPanelBtn && settingsPanelBtn.classList.contains('expanded') && !settingsPanelBtn.contains(e.target)) {
+        closeSettingsPanel();
+    }
 });
 applyCustomBackground(customBackground);
-    const CURRENT_VERSION = '13.6';
-    const GITHUB_API = 'https://api.github.com/repos/itnproject/Minimalist-Homepage/releases/latest';
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+    initUpdateCheck();
+    checkUpdateInBackground();
+});
+
+const CURRENT_VERSION = '14.5';
+const GITHUB_API = 'https://api.github.com/repos/itnproject/Minimalist-Homepage/releases/latest';
+let latestRelease = null;
+let updateChecked = false;
+
+function compareVersion(v1, v2) {
+    const n1 = v1.match(/\d+(?:\.\d+)*/)?.[0] || '';
+    const n2 = v2.match(/\d+(?:\.\d+)*/)?.[0] || '';
+    const arr1 = n1.split('.').map(Number);
+    const arr2 = n2.split('.').map(Number);
+    for (let i = 0; i < Math.max(arr1.length, arr2.length); i++) {
+        const a = arr1[i] || 0, b = arr2[i] || 0;
+        if (a > b) return 1;
+        if (a < b) return -1;
+    }
+    return 0;
+}
+
+function renderMarkdownToHtml(md) {
+    if (!md) return '';
+    let escaped = md
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    let html = escaped
+        .replace(/\r\n|\r|\n/g, '<br>')
+        .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
+        .replace(/__(.*?)__/g, '<b>$1</b>')
+        .replace(/\*(.*?)\*/g, '<i>$1</i>')
+        .replace(/_(.*?)_/g, '<i>$1</i>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank">$1</a>')
+        .replace(/^\s*\- (.*?)(<br>|$)/gm, '<li>$1</li>')
+        .replace(/<li>(.*?)<\/li>/g, '<ul><li>$1</li></ul>');
+    html = html.replace(/<\/ul><ul>/g, '');
+    return `<div class='update-markdown'>${html}</div>`;
+}
+
+async function fetchLatestRelease() {
     const updateInfoDiv = document.getElementById('updateInfo');
+    const downloadUpdateBtn = document.getElementById('downloadUpdateBtn');
+    if (!updateInfoDiv) return;
+    updateChecked = true;
+    updateInfoDiv.textContent = '正在检查更新...';
+    try {
+        const res = await fetch(GITHUB_API);
+        if (!res.ok) throw new Error('网络错误');
+        const data = await res.json();
+        latestRelease = data;
+        const latestVer = data.tag_name || data.name;
+        const cmp = compareVersion(latestVer, CURRENT_VERSION);
+        renderUpdateInfo(data, cmp);
+        if (cmp > 0) notifyNewRelease(data);
+    } catch (e) {
+        updateChecked = false;
+        updateInfoDiv.textContent = '检查更新失败: ' + e.message;
+        if (downloadUpdateBtn) downloadUpdateBtn.style.display = 'none';
+    }
+}
+
+function renderUpdateInfo(data, cmp) {
+    const updateInfoDiv = document.getElementById('updateInfo');
+    const downloadUpdateBtn = document.getElementById('downloadUpdateBtn');
+    if (!updateInfoDiv) return;
+    const latestVer = data.tag_name || data.name;
+    updateInfoDiv.innerHTML = '';
+    const verLine = document.createElement('b');
+    verLine.textContent = '最新版本: ' + latestVer;
+    updateInfoDiv.appendChild(verLine);
+
+    if (cmp > 0) {
+        updateInfoDiv.appendChild(document.createElement('br'));
+        const newerLine = document.createElement('b');
+        newerLine.style.color = '#d85831';
+        newerLine.textContent = '有新版本可用！';
+        updateInfoDiv.appendChild(newerLine);
+        if (downloadUpdateBtn) downloadUpdateBtn.style.display = '';
+    } else {
+        updateInfoDiv.appendChild(document.createElement('br'));
+        updateInfoDiv.appendChild(document.createTextNode('已是最新版本。'));
+        if (downloadUpdateBtn) downloadUpdateBtn.style.display = 'none';
+    }
+    if (data.body) {
+        updateInfoDiv.appendChild(document.createElement('br'));
+        const bodyLabel = document.createElement('b');
+        bodyLabel.textContent = '更新内容:';
+        updateInfoDiv.appendChild(bodyLabel);
+        const bodyWrap = document.createElement('div');
+        bodyWrap.className = 'update-content-wrapper';
+        bodyWrap.appendChild(parseHtmlToFragment(renderMarkdownToHtml(data.body)));
+        updateInfoDiv.appendChild(bodyWrap);
+    }
+}
+
+function notifyNewRelease(data) {
+    const tag = data.tag_name;
+    if (!tag || localStorage.getItem('lastNotifiedRelease') === tag) return;
+    const title = data.name || ('极简首页 ' + tag);
+    const url = data.html_url;
+    localStorage.setItem('lastNotifiedRelease', tag);
+    if (typeof showUpdateNotice === 'function') {
+        showUpdateNotice('极简首页新版本', title + '，新版本已发布！', url);
+    }
+}
+
+async function checkUpdateInBackground() {
+    const lastCheck = localStorage.getItem('lastUpdateCheck');
+    const now = Date.now();
+    const oneWeek = 7 * 24 * 60 * 60 * 1000;
+    if (lastCheck && now - parseInt(lastCheck) <= oneWeek) return;
+    localStorage.setItem('lastUpdateCheck', now.toString());
+    try {
+        const res = await fetch(GITHUB_API);
+        if (!res.ok) return;
+        const data = await res.json();
+        latestRelease = data;
+        const latestVer = data.tag_name || data.name;
+        if (compareVersion(latestVer, CURRENT_VERSION) > 0) notifyNewRelease(data);
+    } catch (e) {
+    }
+}
+
+function initUpdateCheck() {
     const checkUpdateBtn = document.getElementById('checkUpdateBtn');
     const downloadUpdateBtn = document.getElementById('downloadUpdateBtn');
-    let latestRelease = null;
-
-    function compareVersion(v1, v2) {
-        const n1 = v1.match(/\d+(?:\.\d+)*/)?.[0] || '';
-        const n2 = v2.match(/\d+(?:\.\d+)*/)?.[0] || '';
-        const arr1 = n1.split('.').map(Number);
-        const arr2 = n2.split('.').map(Number);
-        for (let i = 0; i < Math.max(arr1.length, arr2.length); i++) {
-            const a = arr1[i] || 0, b = arr2[i] || 0;
-            if (a > b) return 1;
-            if (a < b) return -1;
-        }
-        return 0;
-    }
-
-    async function fetchLatestRelease() {
-
-        updateInfoDiv.textContent = '正在检查更新...';
-        try {
-            const res = await fetch(GITHUB_API);
-            if (!res.ok) throw new Error('网络错误');
-            const data = await res.json();
-            latestRelease = data;
-            const latestVer = data.tag_name || data.name;
-            const cmp = compareVersion(latestVer, CURRENT_VERSION);
-
-            updateInfoDiv.innerHTML = '';
-            const verLine = document.createElement('b');
-            verLine.textContent = '最新版本: ' + latestVer;
-            updateInfoDiv.appendChild(verLine);
-
-            if (cmp > 0) {
-                updateInfoDiv.appendChild(document.createElement('br'));
-                const newerLine = document.createElement('b');
-                newerLine.style.color = '#d85831';
-                newerLine.textContent = '有新版本可用！';
-                updateInfoDiv.appendChild(newerLine);
-                downloadUpdateBtn.style.display = '';
-            } else {
-                updateInfoDiv.appendChild(document.createElement('br'));
-                updateInfoDiv.appendChild(document.createTextNode('已是最新版本。'));
-                downloadUpdateBtn.style.display = 'none';
-            }
-            if (data.body) {
-                updateInfoDiv.appendChild(document.createElement('br'));
-                const bodyLabel = document.createElement('b');
-                bodyLabel.textContent = '更新内容:';
-                updateInfoDiv.appendChild(bodyLabel);
-                const bodyWrap = document.createElement('div');
-                bodyWrap.className = 'update-content-wrapper';
-                bodyWrap.appendChild(parseHtmlToFragment(renderMarkdownToHtml(data.body)));
-                updateInfoDiv.appendChild(bodyWrap);
-            }
-        } catch (e) {
-            updateInfoDiv.textContent = '检查更新失败: ' + e.message;
-            downloadUpdateBtn.style.display = 'none';
-        }
-    }
-    function renderMarkdownToHtml(md) {
-        if (!md) return '';
-        let escaped = md
-            .replace(/&/g, '&amp;')
-            .replace(/</g, '&lt;')
-            .replace(/>/g, '&gt;')
-            .replace(/"/g, '&quot;')
-            .replace(/'/g, '&#039;');
-        let html = escaped
-            .replace(/\r\n|\r|\n/g, '<br>')
-            .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
-            .replace(/__(.*?)__/g, '<b>$1</b>')
-            .replace(/\*(.*?)\*/g, '<i>$1</i>')
-            .replace(/_(.*?)_/g, '<i>$1</i>')
-            .replace(/`([^`]+)`/g, '<code>$1</code>')
-            .replace(/\[(.*?)\]\((.*?)\)/g, '<a href="$2" target="_blank">$1</a>')
-            .replace(/^\s*\- (.*?)(<br>|$)/gm, '<li>$1</li>')
-            .replace(/<li>(.*?)<\/li>/g, '<ul><li>$1</li></ul>');
-        html = html.replace(/<\/ul><ul>/g, '');
-        return `<div class='update-markdown'>${html}</div>`;
-    }
     if (checkUpdateBtn) {
         checkUpdateBtn.onclick = fetchLatestRelease;
     }
     if (downloadUpdateBtn) {
         downloadUpdateBtn.onclick = async function() {
             if (!latestRelease) return;
-            let asset = (latestRelease.assets||[]).find(a=>a.name.endsWith('.zip'));
+            let asset = (latestRelease.assets || []).find(a => a.name.endsWith('.zip'));
             let url = asset ? asset.browser_download_url : latestRelease.zipball_url;
             if (!url) {
                 showToast('未找到可用的下载链接');
@@ -1614,24 +1767,18 @@ applyCustomBackground(customBackground);
                 document.body.appendChild(a);
                 a.click();
                 document.body.removeChild(a);
-                setTimeout(()=>{
+                setTimeout(() => {
                     alert('请解压并覆盖原文件夹后，重启浏览器。');
                 }, 800);
             } catch (e) {
-                showToast('下载失败: '+e.message);//为什么会下载失败，好难猜啊~~~
+                showToast('下载失败: ' + e.message);
             }
         };
     }
-    if (updateInfoDiv) {
-        const lastCheck = localStorage.getItem('lastUpdateCheck');
-        const now = Date.now();
-        const oneWeek = 7 * 24 * 60 * 60 * 1000;
-        if (!lastCheck || (now - parseInt(lastCheck)) > oneWeek) {
-            fetchLatestRelease();
-            localStorage.setItem('lastUpdateCheck', now.toString());
-        }
+    if (document.getElementById('updateInfo') && latestRelease) {
+        renderUpdateInfo(latestRelease, compareVersion(latestRelease.tag_name || latestRelease.name, CURRENT_VERSION));
     }
-});
+}
 
 function unloadAllExtensions() {
     console.log('unloadAllExtensions called, window._extCleanup:', !!window._extCleanup);
@@ -2334,10 +2481,10 @@ document.addEventListener('DOMContentLoaded', function() {
             navEl.classList.toggle('auto-hide', autoHideNav === '1');
             document.addEventListener('mousemove', function(e) {
                 if (!toggleAutoHideNav.checked) return;
-                const settingsModal = document.getElementById('settingsModal');
+                const settingsPanel = document.getElementById('modernUiSettingsBtn');
                 const linkModal = document.getElementById('linkModal');
                 const contextMenu = document.getElementById('customContextMenu');
-                if ((settingsModal && settingsModal.style.display === 'block') ||
+                if ((settingsPanel && settingsPanel.classList.contains('expanded')) ||
                     (linkModal && linkModal.style.display === 'block') ||
                     (contextMenu && contextMenu.classList.contains('show'))) return;
                 const rect = navEl.getBoundingClientRect();
@@ -2347,10 +2494,10 @@ document.addEventListener('DOMContentLoaded', function() {
                     e.clientX >= rect.left && e.clientX <= rect.right;
                 const scheduleHide = function() {
                     autoHideTimeout = setTimeout(function() {
-                        const sm = document.getElementById('settingsModal');
+                        const sm = document.getElementById('modernUiSettingsBtn');
                         const lm = document.getElementById('linkModal');
                         const cm = document.getElementById('customContextMenu');
-                        if ((sm && sm.style.display === 'block') ||
+                        if ((sm && sm.classList.contains('expanded')) ||
                             (lm && lm.style.display === 'block') ||
                             (cm && cm.classList.contains('show'))) {
                             scheduleHide();
@@ -2452,11 +2599,6 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
         modernUiQuote.style.cursor = 'default';
-    }
-
-    const modernUiSettingsBtn = document.getElementById('modernUiSettingsBtn');
-    if (modernUiSettingsBtn) {
-        modernUiSettingsBtn.removeAttribute('onclick');
     }
 
     if (modernUiEngineSelector) {

@@ -1,26 +1,26 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <!--
     欢迎使用极简首页! 已开源:https://github.com/itnproject/Minimalist-Homepage-BE
-    13.6(正式版)更新:
+    14.5(正式版)更新:
         - 修复已知问题(bug)
-        - 增加对Gecko内核(Firefox)的支持
-        - 已修复基于AI审查的问题
-          - 消息协议不匹配
-          - 修复XSS漏洞防注入
-          - 降低拉取新release频率
-        - 重写沙箱安全机制
-        - 重写扩展系统
-          - 增加兼容
-          - 更新消息处理
-        - 名言名句点换转正
-        - 增加名言名句（现655首）
-        - 统一更多页面动画
+        - 部分场景适配类Mica背景效果
+        - 设置：
+          - 适配果弹动画
+          - 增加“重载”按钮
+          - 优化类Mica背景效果
+          - 优化分区栏
+          - 优化使用体验
+          - 微改界面
+        - 快捷导航：
+          - 更改添加界面大小
+          - 增加类似Windows 11任务栏动画
+          - 取消https/http必输入
 -->
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="shortcut icon" href="image/tubiao.png" type="image/tubiao.png">
+    <link rel="shortcut icon" href="image/tubiao.png" type="image/png">
     <link rel="stylesheet" href="lib/fa/all.min.css">
     <link rel="stylesheet" type="text/css" href="Minimalist-Homepage.css">
     <script src="lib/fs/Minimalist-Homepage.fs.main.js"></script>
@@ -92,9 +92,279 @@
     </div>
     <div class="modern-ui-nav" id="modernUiNav">
     </div>
-    <button class="modern-ui-settings-btn" id="modernUiSettingsBtn" title="选择极简首页就对了">
-        <i class="fas fa-cog"></i>
-    </button>
+    <div class="modern-ui-settings-btn" id="modernUiSettingsBtn" title="选择极简首页就对了">
+        <span class="btn-icon"><i class="fas fa-cog"></i></span>
+        <div class="btn-content">
+            <div id="settingsModal" class="modal settings-inline">
+                <div class="modal-content settings-flex">
+                    <div class="modal-header settings-header-fixed">
+                        <h3 class="modal-title modal-title-hidden" id="settingsMainTitle">综合设置</h3>
+                        <span class="close">&times;</span>
+                    </div>
+                    <div class="settings-sidebar">
+                        <!---<div class="settings-title" id="settingsSidebarTitle">设置</div>--->
+                        <ul>
+                            <li class="active" data-section="cgsz">常规设置</li>
+                            <!---<li data-section="appearance">主题设置</li>--->
+                            <li data-section="general">综合设置</li>
+                            <li data-section="engine">搜索引擎</li>
+                            <!---<li data-section="nav">快捷导航</li>--->
+                            <!---<li data-section="qtapp">其他项目</li>--->
+                            <li id="navSectionExpand" data-section="expand" class="classic-ui-hide">管理扩展</li>
+                            <li data-section="sygxing">首页更新</li>
+                            <li data-section="about">关于首页</li>
+                            <li data-section="kfzxx">开发者选项</li><!---彩蛋--->
+                        </ul>
+                    </div>
+                    <div class="settings-main">
+                        <div class="modal-body settings-section" data-section="general">
+                            <div class="form-group" style="font-weight:bold;margin-bottom:6px;">全局</div>
+                            <!-- <div class="theme-demo-group">
+                                <div style="display:flex;flex-direction:column;align-items:center;">
+                                    <img src="image/ModernUI.png" alt="现代UI" class="theme-option" data-theme="modern">
+                                    <div class="theme-demo-label">现代UI</div>
+                                </div>
+                                <div style="display:flex;flex-direction:column;align-items:center;">
+                                    <img src="image/ClassicUI.png" alt="经典UI" class="theme-option" data-theme="classic">
+                                    <div class="theme-demo-label">经典UI</div>
+                                </div>
+                            </div> -->
+                            <div class="form-group classic-ui-hide" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                                <label for="toggleSuperPerformance" style="margin:0;">超强性能模式</label>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="toggleSuperPerformance">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="form-group" style="font-weight:bold;margin-bottom:6px;">首页</div>
+                            <div class="form-group classic-ui-hide" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                                    <label for="toggleClickQuoteChange" style="margin:0;line-height:26px;">名言名句点换</label>
+                                    <label class="toggle-switch" style="margin-top:3px;">
+                                        <input type="checkbox" id="toggleClickQuoteChange">
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            <div class="form-group" style="font-weight:bold;margin-bottom:6px;">自定义</div>
+                            <div class="form-group">
+                                <label>自定义背景(URL或颜色代码)</label>
+                                <input type="text" id="customBgInput" placeholder="#f5f7fa 或 https://example.com/•••.png">
+                            </div>
+                            <div class="modal-footer">
+                                <button id="resetBgBtn" class="btn btn-secondary">恢复默认</button>
+                                <button id="applyBgBtn" class="btn btn-primary">应用背景</button>
+                            </div>
+                        </div>
+                         <div class="modal-body settings-section" data-section="engine" style="display:none">
+                            <div class="form-group">
+                                <label style="margin-bottom:10px;display:block;">搜索引擎设置</label>
+                                <div class="md3-seg-group" id="engineSegGroup" style="flex-wrap:wrap;">
+                                    <button type="button" class="md3-seg-btn" data-engine="bing">必应</button>
+                                    <button type="button" class="md3-seg-btn" data-engine="baidu">百度</button>
+                                    <button type="button" class="md3-seg-btn" data-engine="google">Google</button>
+                                    <button type="button" class="md3-seg-btn" data-engine="duckduckgo">DuckDuckGo</button>
+                                    <button type="button" class="md3-seg-btn" data-engine="github">GitHub</button>
+                                    <button type="button" class="md3-seg-btn" data-engine="custom" id="customEngineBtn">自定义</button>
+                                </div>
+                                <div id="customEngineInputs" style="display:none;margin-top:18px;">
+                                    <input type="text" id="customEngineName" class="md3-input" placeholder="名字" style="margin-bottom:10px;width:100%;max-width:320px;">
+                                    <input type="text" id="customEngineUrl" class="md3-input" placeholder="地址(如https://so.com/s?q=%s)" style="width:100%;max-width:320px;">
+                                    <button type="button" id="addCustomEngineBtn" class="btn btn-primary" style="margin-top:10px;">添加</button>
+                                </div>
+                                <div id="customEngineList" style="margin-top:10px;"></div>
+                            </div>
+                        </div>
+                        <div class="modal-body settings-section" data-section="cgsz" style="display:none">
+                            <div class="form-group" style="font-weight:bold;margin-bottom:6px;">主题</div>
+                                            <div class="theme-demo-group">
+                                                <div style="display:flex;flex-direction:column;align-items:center;">
+                                                    <img src="image/light.png" alt="浅色主题" class="theme-option" data-theme="default">
+                                                    <div class="theme-demo-label">浅色</div>
+                                                </div>
+                                                <div style="display:flex;flex-direction:column;align-items:center;">
+                                                    <img src="image/Dark.png" alt="深色主题" class="theme-option" data-theme="dark">
+                                                    <div class="theme-demo-label">深色</div>
+                                                </div>
+                                            </div><style>
+                                                .toggle-switch {
+                                                    position: relative;
+                                                    display: inline-block;
+                                                    width: 48px;
+                                                    height: 26px;
+                                                    cursor: pointer;
+                                                }
+                                                .toggle-switch input {
+                                                    opacity: 0;
+                                                    width: 0;
+                                                    height: 0;
+                                                }
+                                                .toggle-slider {
+                                                    position: absolute;
+                                                    cursor: pointer;
+                                                    top: 0;
+                                                    left: 0;
+                                                    right: 0;
+                                                    bottom: 0;
+                                                    background: #555;
+                                                    transition: background 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+                                                    border-radius: 13px;
+                                                }
+                                                .toggle-slider:before {
+                                                    position: absolute;
+                                                    content: "";
+                                                    height: 20px;
+                                                    width: 20px;
+                                                    left: 3px;
+                                                    bottom: 3px;
+                                                    background: #fff;
+                                                    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+                                                    border-radius: 50%;
+                                                }
+                                                .toggle-switch input:checked + .toggle-slider {
+                                                    background: #4caf50;
+                                                }
+                                                .toggle-switch input:checked + .toggle-slider:before {
+                                                    transform: translateX(22px);
+                                                }
+                                                .theme-demo-group {
+                                                    display: flex;
+                                                    gap: 32px;
+                                                    justify-content: center;
+                                                    margin: 16px 0 8px 0;}.theme-demo-group img.theme-option {
+                                                    width: 150px;
+                                                    height: 106px;
+                                                    border-radius: 8px;
+                                                    border: 2px solid #7c7c7c;
+                                                    cursor: pointer;
+                                                    transition: border-color 0.2s;
+                                                    user-select: none;
+                                                    -webkit-user-drag: none;
+                                                }.theme-demo-group img.theme-option.selected {border-color: #6C8DFA;}.theme-demo-label {
+                                                    margin-top: 8px;
+                                                    font-size: 15px;
+                                                    color: #4a5a7a;
+                                                    text-align: center;}body.dark-mode .theme-demo-label {color: #e0e0e0;}</style>
+                        <div class="form-group" style="font-weight:bold;margin-bottom:6px;">首页</div>
+                            <div class="form-group classic-ui-hide" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                                <label for="toggleShowCurrentTime" style="margin:0;">显示当前时间</label>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="toggleShowCurrentTime" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="form-group modern-ui-hide" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                                <label for="toggleShowTime" style="margin:0;">首页显示时间</label>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="toggleShowTime" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="form-group modern-ui-hide" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                                <label for="toggleShowQuickNav" style="margin:0;">显示快捷导航</label>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="toggleShowQuickNav" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="form-group classic-ui-hide" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                                <label for="toggleShowDate" style="margin:0;">显示年月日周</label>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="toggleShowDate" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="form-group classic-ui-hide" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                                <label for="toggleShowEngineSwitch" style="margin:0;">显示引擎快切</label>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="toggleShowEngineSwitch" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="form-group classic-ui-hide" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                                <label for="toggleShowQuote" style="margin:0;">显示名言名句</label>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="toggleShowQuote" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="form-group classic-ui-hide" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                                <label for="toggleHideSettingsBtn" style="margin:0;line-height:26px;">低设置可见度</label>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="toggleHideSettingsBtn">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="form-group classic-ui-hide" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                                <label for="toggleAutoHideNav" style="margin:0;">快捷栏自隐藏</label>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="toggleAutoHideNav">
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="form-group classic-ui-hide" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                                <label for="toggleShowMusic" style="margin:0;">显示极简音乐</label>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="toggleShowMusic" checked>
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="modal-body settings-section" data-section="appearance" style="display:none">
+                            <l1abel>制作中...</l1abel><br>
+                            <label>冷知识:遇到Bug提交到github后续可能会解决</label>
+                        </div>
+                        <div class="modal-body settings-section" data-section="qtapp" style="display:none; text-align: center;">
+                            <img src="image/jijianfqz.ico" alt="极简番茄钟" class="极简番茄钟logo" width="90" height="90"><br>
+                            <label><a href="https://github.com/itnproject/Minimalist-TomatoTimer" target="_blank" style="text-decoration: none; color: #d85831d8;">极简番茄钟</a></label>
+                            <br><label>一款好用且美丽的番茄钟</label>
+                        </div>
+                        <div class="modal-body settings-section" data-section="sygxing" style="display:none; ">
+                            <b id="currentVersionLabel">当前版本: </b><l1abel>14.5(正式版)</l1abel>
+                            <div id="updateInfo" style="margin-top:10px;"></div>
+                            <button id="checkUpdateBtn" class="btn btn-primary" style="margin-top:10px;">检查更新</button>
+                            <button id="downloadUpdateBtn" class="btn btn-secondary" style="margin-top:10px;display:none;">立即更新</button>
+                        </div>
+                        <div class="modal-body settings-section" data-section="expand" style="display:none;">
+                            <div class="form-group">
+                                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                                    <span style="font-weight:bold;font-size:15px;">已安装扩展</span>
+                                    <button id="refreshExtensionsBtn" class="btn btn-secondary" style="padding:5px 12px;font-size:13px;">刷新</button>
+                                </div>
+                                <div id="extensionList" style="margin-bottom:16px;"></div>
+                            </div>
+                            <div class="form-group extension-install-section">
+                                <span class="extension-install-header">安装新扩展</span>
+                                <p class="extension-install-desc">选择一个扩展，需包含.itnproject、.itnprojectcss和.itnprojectjs文件。</p>
+                                <input type="file" id="manualInstallInput" webkitdirectory hidden>
+                                <button id="manualInstallBtn" class="btn btn-primary" style="font-size:13px;">安装</button>
+                            </div>
+                        </div>
+                        <div class="modal-body settings-section" data-section="kfzxx" style="display:none;">
+                            <div class="form-group" style="margin-bottom:8px;"> <div class="form-group" style="font-weight:bold;margin-bottom:6px;">功能</div>
+                                <div class="form-group classic-ui-hide" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                                    <label for="toggleEnableExtensions" style="margin:0;line-height:26px;">使用扩展功能 [建议开]</label>
+                                    <label class="toggle-switch" style="margin-top:3px;">
+                                        <input type="checkbox" id="toggleEnableExtensions">
+                                        <span class="toggle-slider"></span>
+                                    </label>
+                                </div>
+                            
+                            </div>
+                        </div>
+                        <div class="modal-body settings-section" data-section="about" style="display:none; text-align: center;">
+                            <br><img src="image/tubiao.png" alt="极简首页" class="极简首页logo" width="90" height="90">
+                            <br><label>极简首页</label><br><label>14.5</label><br><br>
+                            <label>由itnproject制作</label>
+                            <br><label>使用AGPL3.0在github开源</label>
+                            <br><label>修改代码后请使用AGPL3.0在Github开源</label><br><br>
+                            <label>联系邮箱:itnproject@163.com</label><br><label>不一定准时回复,所以请耐心等待</label>
+                        </div>
+                    </div>
+                    <span class="settings-close" id="settingsCloseBtn">&times;</span>
+                    <span class="settings-reload" id="settingsReloadBtn" title="重载"><svg class="settings-reload-icon" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 2 V14 M2 8 H14 M3.5 3.5 L12.5 12.5 M12.5 3.5 L3.5 12.5"/></svg></span>
+                </div>
+            </div>
+        </div>
+    </div>
     <button class="modern-ui-music-btn" id="modernUiMusicBtn" title="">
         <span class="btn-icon">♪</span>
         <div class="btn-content">
@@ -132,7 +402,7 @@
                 </div>
                 <div class="form-group">
                     <label for="linkUrl">网址(URL):</label>
-                    <input type="url" id="linkUrl" placeholder="https://example.com" required>
+                    <input type="text" id="linkUrl" placeholder="example.com" required>
                 </div>
             </form>
         </div>
@@ -144,6 +414,12 @@
 </div>
 <footer><p>极简首页 | 已开源</p></footer>     
 <div class="toast" id="toast"></div>
+<div id="updateNotice" class="update-notice">
+    <span class="update-notice-close">&times;</span>
+    <div class="update-notice-title"></div>
+    <div class="update-notice-msg"></div>
+    <a class="update-notice-btn">前往查看</a>
+</div>
 <div id="customContextMenu" class="custom-context-menu">
     <div class="context-menu-item" data-action="refresh">
         <i class="fas fa-sync-alt"></i>
@@ -163,270 +439,6 @@
         <span>粘贴</span>
     </div>
 </div>
-<img id="settingsBtn" class="settings-toggle" src="image/sz.png" title="选择极简首页就对了" width="20" height="20">
-<div id="settingsModal" class="modal">
-    <div class="modal-content settings-flex">
-        <div class="settings-sidebar">
-            <!---<div class="settings-title" id="settingsSidebarTitle">设置</div>--->
-            <ul>
-                <li data-section="cgsz">常规设置</li>
-                <!---<li data-section="appearance">主题设置</li>--->
-                <li class="active" data-section="general">综合设置</li>
-                <li data-section="engine">搜索引擎</li>
-                <!---<li data-section="nav">快捷导航</li>--->
-                <!---<li data-section="qtapp">其他项目</li>--->
-                <li id="navSectionExpand" data-section="expand" class="classic-ui-hide">管理扩展</li>
-                <li data-section="sygxing">首页更新</li>
-                <li data-section="about">关于首页</li>
-                <li data-section="kfzxx">开发者选项</li><!---彩蛋--->
-            </ul>
-        </div>
-        <div class="settings-main">
-            <div class="modal-header settings-header-fixed">
-                <h3 class="modal-title" id="settingsMainTitle">综合设置</h3>
-                <span class="close">&times;</span>
-            </div>
-            <div class="modal-body settings-section" data-section="general">
-                <div class="form-group" style="font-weight:bold;margin-bottom:6px;">界面</div>
-                <!-- <div class="theme-demo-group">
-                    <div style="display:flex;flex-direction:column;align-items:center;">
-                        <img src="image/ModernUI.png" alt="现代UI" class="theme-option" data-theme="modern">
-                        <div class="theme-demo-label">现代UI</div>
-                    </div>
-                    <div style="display:flex;flex-direction:column;align-items:center;">
-                        <img src="image/ClassicUI.png" alt="经典UI" class="theme-option" data-theme="classic">
-                        <div class="theme-demo-label">经典UI</div>
-                    </div>
-                </div> -->
-                <div class="form-group classic-ui-hide" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-                    <label for="toggleSuperPerformance" style="margin:0;">超强性能模式</label>
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="toggleSuperPerformance">
-                        <span class="toggle-slider"></span>
-                    </label>
-                </div>
-                <div class="form-group classic-ui-hide" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-                        <label for="toggleClickQuoteChange" style="margin:0;line-height:26px;">名言名句点换</label>
-                        <label class="toggle-switch" style="margin-top:3px;">
-                            <input type="checkbox" id="toggleClickQuoteChange">
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                <div class="form-group">
-                    <label>自定义背景(URL或颜色代码)</label>
-                    <input type="text" id="customBgInput" placeholder="#f5f7fa 或 https://example.com/•••.png">
-                </div>
-                <div class="modal-footer">
-                    <button id="resetBgBtn" class="btn btn-secondary">恢复默认</button>
-                    <button id="applyBgBtn" class="btn btn-primary">应用背景</button>
-                </div>
-            </div>
-             <div class="modal-body settings-section" data-section="engine" style="display:none">
-                <div class="form-group">
-                    <label style="margin-bottom:10px;display:block;">搜索引擎设置</label>
-                    <div class="md3-seg-group" id="engineSegGroup" style="flex-wrap:wrap;">
-                        <button type="button" class="md3-seg-btn" data-engine="bing">必应</button>
-                        <button type="button" class="md3-seg-btn" data-engine="baidu">百度</button>
-                        <button type="button" class="md3-seg-btn" data-engine="google">Google</button>
-                        <button type="button" class="md3-seg-btn" data-engine="duckduckgo">DuckDuckGo</button>
-                        <button type="button" class="md3-seg-btn" data-engine="github">GitHub</button>
-                        <button type="button" class="md3-seg-btn" data-engine="custom" id="customEngineBtn">自定义</button>
-                    </div>
-                    <div id="customEngineInputs" style="display:none;margin-top:18px;">
-                        <input type="text" id="customEngineName" class="md3-input" placeholder="名字" style="margin-bottom:10px;width:100%;max-width:320px;">
-                        <input type="text" id="customEngineUrl" class="md3-input" placeholder="地址(如https://so.com/s?q=%s)" style="width:100%;max-width:320px;">
-                        <button type="button" id="addCustomEngineBtn" class="btn btn-primary" style="margin-top:10px;">添加</button>
-                    </div>
-                    <div id="customEngineList" style="margin-top:10px;"></div>
-                </div>
-            </div>
-            <div class="modal-body settings-section" data-section="cgsz" style="display:none">
-                <div class="form-group" style="font-weight:bold;margin-bottom:6px;">主题</div>
-                                <div class="theme-demo-group">
-                                    <div style="display:flex;flex-direction:column;align-items:center;">
-                                        <img src="image/light.png" alt="浅色主题" class="theme-option" data-theme="default">
-                                        <div class="theme-demo-label">浅色</div>
-                                    </div>
-                                    <div style="display:flex;flex-direction:column;align-items:center;">
-                                        <img src="image/Dark.png" alt="深色主题" class="theme-option" data-theme="dark">
-                                        <div class="theme-demo-label">深色</div>
-                                    </div>
-                                </div><style>
-                                    .toggle-switch {
-                                        position: relative;
-                                        display: inline-block;
-                                        width: 48px;
-                                        height: 26px;
-                                        cursor: pointer;
-                                    }
-                                    .toggle-switch input {
-                                        opacity: 0;
-                                        width: 0;
-                                        height: 0;
-                                    }
-                                    .toggle-slider {
-                                        position: absolute;
-                                        cursor: pointer;
-                                        top: 0;
-                                        left: 0;
-                                        right: 0;
-                                        bottom: 0;
-                                        background: #555;
-                                        transition: background 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-                                        border-radius: 13px;
-                                    }
-                                    .toggle-slider:before {
-                                        position: absolute;
-                                        content: "";
-                                        height: 20px;
-                                        width: 20px;
-                                        left: 3px;
-                                        bottom: 3px;
-                                        background: #fff;
-                                        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-                                        border-radius: 50%;
-                                    }
-                                    .toggle-switch input:checked + .toggle-slider {
-                                        background: #4caf50;
-                                    }
-                                    .toggle-switch input:checked + .toggle-slider:before {
-                                        transform: translateX(22px);
-                                    }
-                                    .theme-demo-group {
-                                        display: flex;
-                                        gap: 32px;
-                                        justify-content: center;
-                                        margin: 16px 0 8px 0;}.theme-demo-group img.theme-option {
-                                        width: 150px;
-                                        height: 106px;
-                                        border-radius: 8px;
-                                        border: 2px solid #7c7c7c;
-                                        cursor: pointer;
-                                        transition: border-color 0.2s;
-                                        user-select: none;
-                                        -webkit-user-drag: none;
-                                    }.theme-demo-group img.theme-option.selected {border-color: #6C8DFA;}.theme-demo-label {
-                                        margin-top: 8px;
-                                        font-size: 15px;
-                                        color: #4a5a7a;
-                                        text-align: center;}body.dark-mode .theme-demo-label {color: #e0e0e0;}</style>
-            <div class="form-group" style="font-weight:bold;margin-bottom:6px;">界面</div>
-                <div class="form-group classic-ui-hide" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-                    <label for="toggleShowCurrentTime" style="margin:0;">显示当前时间</label>
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="toggleShowCurrentTime" checked>
-                        <span class="toggle-slider"></span>
-                    </label>
-                </div>
-                <div class="form-group modern-ui-hide" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-                    <label for="toggleShowTime" style="margin:0;">首页显示时间</label>
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="toggleShowTime" checked>
-                        <span class="toggle-slider"></span>
-                    </label>
-                </div>
-                <div class="form-group modern-ui-hide" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-                    <label for="toggleShowQuickNav" style="margin:0;">显示快捷导航</label>
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="toggleShowQuickNav" checked>
-                        <span class="toggle-slider"></span>
-                    </label>
-                </div>
-                <div class="form-group classic-ui-hide" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-                    <label for="toggleShowDate" style="margin:0;">显示年月日周</label>
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="toggleShowDate" checked>
-                        <span class="toggle-slider"></span>
-                    </label>
-                </div>
-                <div class="form-group classic-ui-hide" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-                    <label for="toggleShowEngineSwitch" style="margin:0;">显示引擎快切</label>
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="toggleShowEngineSwitch" checked>
-                        <span class="toggle-slider"></span>
-                    </label>
-                </div>
-                <div class="form-group classic-ui-hide" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-                    <label for="toggleShowQuote" style="margin:0;">显示名言名句</label>
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="toggleShowQuote" checked>
-                        <span class="toggle-slider"></span>
-                    </label>
-                </div>
-                <div class="form-group classic-ui-hide" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-                    <label for="toggleHideSettingsBtn" style="margin:0;line-height:26px;">低设置可见度</label>
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="toggleHideSettingsBtn">
-                        <span class="toggle-slider"></span>
-                    </label>
-                </div>
-                <div class="form-group classic-ui-hide" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-                    <label for="toggleAutoHideNav" style="margin:0;">快捷栏自隐藏</label>
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="toggleAutoHideNav">
-                        <span class="toggle-slider"></span>
-                    </label>
-                </div>
-                <div class="form-group classic-ui-hide" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-                    <label for="toggleShowMusic" style="margin:0;">显示极简音乐</label>
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="toggleShowMusic" checked>
-                        <span class="toggle-slider"></span>
-                    </label>
-                </div>
-            </div>
-            <div class="modal-body settings-section" data-section="appearance" style="display:none">
-                <l1abel>制作中...</l1abel><br>
-                <label>冷知识:遇到Bug提交到github后续可能会解决</label>
-            </div>
-            <div class="modal-body settings-section" data-section="qtapp" style="display:none; text-align: center;">
-                <img src="image/jijianfqz.ico" alt="极简番茄钟" class="极简番茄钟logo" width="90" height="90"><br>
-                <label><a href="https://github.com/itnproject/Minimalist-TomatoTimer" target="_blank" style="text-decoration: none; color: #d85831d8;">极简番茄钟</a></label>
-                <br><label>一款好用且美丽的番茄钟</label>
-            </div>
-            <div class="modal-body settings-section" data-section="sygxing" style="display:none; ">
-                <b id="currentVersionLabel">当前版本: </b><l1abel>13.6(正式版)</l1abel>
-                <div id="updateInfo" style="margin-top:10px;"></div>
-                <button id="checkUpdateBtn" class="btn btn-primary" style="margin-top:10px;">检查更新</button>
-                <button id="downloadUpdateBtn" class="btn btn-secondary" style="margin-top:10px;display:none;">立即更新</button>
-            </div>
-            <div class="modal-body settings-section" data-section="expand" style="display:none;">
-                <div class="form-group">
-                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-                        <span style="font-weight:bold;font-size:15px;">已安装扩展</span>
-                        <button id="refreshExtensionsBtn" class="btn btn-secondary" style="padding:5px 12px;font-size:13px;">刷新</button>
-                    </div>
-                    <div id="extensionList" style="margin-bottom:16px;"></div>
-                </div>
-                <div class="form-group extension-install-section">
-                    <span class="extension-install-header">安装新扩展</span>
-                    <p class="extension-install-desc">选择一个扩展，需包含.itnproject、.itnprojectcss和.itnprojectjs文件。</p>
-                    <input type="file" id="manualInstallInput" webkitdirectory hidden>
-                    <button id="manualInstallBtn" class="btn btn-primary" style="font-size:13px;">安装</button>
-                </div>
-            </div>
-            <div class="modal-body settings-section" data-section="kfzxx" style="display:none;">
-                <div class="form-group" style="margin-bottom:8px;"> <div class="form-group" style="font-weight:bold;margin-bottom:6px;">功能</div>
-                    <div class="form-group classic-ui-hide" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
-                        <label for="toggleEnableExtensions" style="margin:0;line-height:26px;">使用扩展功能 [建议开]</label>
-                        <label class="toggle-switch" style="margin-top:3px;">
-                            <input type="checkbox" id="toggleEnableExtensions">
-                            <span class="toggle-slider"></span>
-                        </label>
-                    </div>
-                    
-                </div>
-            </div>
-            <div class="modal-body settings-section" data-section="about" style="display:none; text-align: center;">
-                <br><img src="image/tubiao.png" alt="极简首页" class="极简首页logo" width="90" height="90">
-                <br><label>极简首页</label><br><label>13.6</label><br><br>
-                <label>由itnproject制作</label>
-                <br><label>使用AGPL3.0在github开源</label>
-                <br><label>修改代码后请使用AGPL3.0在Github开源</label><br><br>
-                <label>联系邮箱:itnproject@163.com</label><br><label>不一定准时回复,所以请耐心等待</label>
-            </div>
-        </div>
-    </div>
-</div>
+
 </body>
 </html>

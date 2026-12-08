@@ -323,7 +323,9 @@ body #settingsModal .modal-header.settings-header-fixed {
     visibility: visible;
     transition: opacity 0.3s linear, visibility 0.3s linear;
     overflow-y: auto;
+    overflow-x: hidden;
     scrollbar-width: none;
+    -ms-overflow-style: none;
 }
 .settings-section::-webkit-scrollbar {
     display: none; 
@@ -691,6 +693,98 @@ style>
             transform: translateY(0);
         }
 
+        .update-notice {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            width: 300px;
+            padding: 16px 36px 16px 18px;
+            border-radius: 12px;
+            background: rgba(28, 28, 32, 0.75);
+            backdrop-filter: blur(30px) saturate(180%);
+            -webkit-backdrop-filter: blur(30px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+            color: rgba(255, 255, 255, 0.9);
+            z-index: 1001;
+            opacity: 0;
+            transform: translateY(-16px);
+            transition: opacity 0.28s ease, transform 0.28s ease;
+            pointer-events: none;
+        }
+
+        .update-notice.visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .update-notice-title {
+            font-size: 0.86rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .update-notice-msg {
+            font-size: 0.82rem;
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.62);
+        }
+
+        .update-notice-btn {
+            display: inline-block;
+            margin-top: 10px;
+            font-size: 0.8rem;
+            color: #7aa7ff;
+            text-decoration: none;
+        }
+
+        .update-notice-btn:hover {
+            text-decoration: underline;
+        }
+
+        .update-notice-close {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            width: 20px;
+            height: 20px;
+            line-height: 19px;
+            text-align: center;
+            font-size: 15px;
+            color: rgba(255, 255, 255, 0.45);
+            cursor: pointer;
+            border-radius: 4px;
+            transition: color 0.2s;
+        }
+
+        .update-notice-close:hover {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        body:not(.dark-mode) .update-notice {
+            background: rgba(252, 252, 253, 0.78);
+            border-color: rgba(0, 0, 0, 0.06);
+            color: rgba(0, 0, 0, 0.85);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+        }
+
+        body:not(.dark-mode) .update-notice-msg {
+            color: rgba(0, 0, 0, 0.55);
+        }
+
+        body:not(.dark-mode) .update-notice-btn {
+            color: #2563eb;
+        }
+
+        body:not(.dark-mode) .update-notice-close {
+            color: rgba(0, 0, 0, 0.4);
+        }
+
+        body:not(.dark-mode) .update-notice-close:hover {
+            color: rgba(0, 0, 0, 0.8);
+        }
+
         footer {
             margin-top: 20px;
             color: var(--text-light);
@@ -821,7 +915,7 @@ style>
             top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            padding: 32px 28px 24px 28px;
+            padding: 32px;
             border-radius: var(--border-radius-lg);
             width: 600px;
             height: 500px;
@@ -842,6 +936,10 @@ style>
             color: #e6e1e9;
             border: 1px solid rgba(255,255,255,0.12);
             box-shadow: 0 8px 32px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.3), 0 0 0 1px rgba(0,0,0,0.35);
+        }
+
+        #linkModal .modal-content {
+            height: auto;
         }
 
         .dark-mode .modal-header {
@@ -1267,6 +1365,7 @@ body.modern-ui .modern-ui-container, html.modern-ui body .modern-ui-container {
     left: 30px;
     width: 44px;
     height: 44px;
+    box-sizing: border-box;
     border-radius: 12px;
     background: rgba(255,255,255,0.08);
     border: 1px solid rgba(255,255,255,0.15);
@@ -1276,9 +1375,18 @@ body.modern-ui .modern-ui-container, html.modern-ui body .modern-ui-container {
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    z-index: 10;
-    box-shadow: 0 0 15px rgba(255,255,255,0.05), inset 0 0 15px rgba(255,255,255,0.03);
+    transition:
+        background-color 0.3s cubic-bezier(0.33, 1, 0.68, 1),
+        border-color 0.3s cubic-bezier(0.33, 1, 0.68, 1),
+        color 0.3s cubic-bezier(0.33, 1, 0.68, 1),
+        box-shadow 0.3s cubic-bezier(0.33, 1, 0.68, 1),
+        opacity 0.4s cubic-bezier(0.33, 1, 0.68, 1),
+        width 0.55s cubic-bezier(0.34, 1.3, 0.5, 1),
+        height 0.55s cubic-bezier(0.34, 1.3, 0.5, 1),
+        border-radius 0.55s cubic-bezier(0.34, 1.3, 0.5, 1);
+    z-index: 1000;
+    box-shadow: none;
+    overflow: hidden;
 }
 
 .modern-ui-settings-btn:hover {
@@ -1288,6 +1396,54 @@ body.modern-ui .modern-ui-container, html.modern-ui body .modern-ui-container {
     box-shadow: 0 0 20px rgba(255,255,255,0.1), inset 0 0 20px rgba(255,255,255,0.05);
 }
 
+.modern-ui-settings-btn .btn-icon {
+    transition: opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1), transform 0.3s cubic-bezier(0.34, 1.4, 0.5, 1);
+    transform: scale(1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modern-ui-settings-btn .btn-content {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.28s cubic-bezier(0.33, 1, 0.68, 1), transform 0.45s cubic-bezier(0.34, 1.3, 0.5, 1);
+    transform: translateY(6px);
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.modern-ui-settings-btn.expanded {
+    width: 660px;
+    max-width: calc(100vw - 60px);
+    height: 500px;
+    max-height: calc(100vh - 60px);
+    border-radius: 16px;
+    cursor: default;
+    background: rgba(30,30,40,0.72);
+    border-color: rgba(255,255,255,0.12);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+}
+
+.modern-ui-settings-btn.expanded .btn-icon {
+    opacity: 0;
+    transform: scale(0.7);
+}
+
+.modern-ui-settings-btn.expanded .btn-content {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+}
 .modern-ui-music-btn {
     position: fixed;
     bottom: 30px;
@@ -1308,9 +1464,9 @@ body.modern-ui .modern-ui-container, html.modern-ui body .modern-ui-container {
         border-color 0.3s cubic-bezier(0.33, 1, 0.68, 1),
         color 0.3s cubic-bezier(0.33, 1, 0.68, 1),
         box-shadow 0.3s cubic-bezier(0.33, 1, 0.68, 1),
-        transform 0.55s cubic-bezier(0.34, 1.3, 0.5, 1),
         width 0.55s cubic-bezier(0.34, 1.3, 0.5, 1),
         height 0.55s cubic-bezier(0.34, 1.3, 0.5, 1),
+        transform 0.55s cubic-bezier(0.34, 1.3, 0.5, 1),
         border-radius 0.55s cubic-bezier(0.34, 1.3, 0.5, 1);
     z-index: 1000;
     box-shadow: none;
@@ -1352,9 +1508,11 @@ body.modern-ui .modern-ui-container, html.modern-ui body .modern-ui-container {
     height: 400px;
     border-radius: 16px;
     cursor: default;
-    background: rgba(30,30,40,0.92);
+    background: rgba(30,30,40,0.72);
     border-color: rgba(255,255,255,0.12);
     box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
 }
 
 .modern-ui-music-btn.expanded .btn-icon {
@@ -1387,7 +1545,7 @@ body.modern-ui .modern-ui-container, html.modern-ui body .modern-ui-container {
     padding: 0 8px;
     height: 48px;
     border-top: 1px solid rgba(255,255,255,0.1);
-    background: rgba(30,30,40,0.95);
+    background: rgba(30,30,40,0.72);
     opacity: 0;
     visibility: hidden;
     animation: footerFadeOut 0.25s ease forwards;
@@ -1554,6 +1712,29 @@ body.modern-ui .modern-ui-container, html.modern-ui body .modern-ui-container {
     scrollbar-width: none;
 }
 
+@keyframes slideIn {
+    0% {
+        opacity: 0;
+        transform: translate3d(20px, 0, 0);
+    }
+    50% {
+        opacity: 1;
+        transform: translate3d(-2px, 0, 0);
+    }
+    75% {
+        transform: translate3d(1px, 0, 0);
+    }
+    100% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+    }
+}
+
+.music-item.slide-in {
+    opacity: 0;
+    animation: slideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 .music-item {
     display: flex;
     align-items: center;
@@ -1658,27 +1839,16 @@ body.modern-ui .modern-ui-container, html.modern-ui body .modern-ui-container {
     font-size: 0.95rem;
 }
 
-@keyframes slideIn {
-    0% {
-        opacity: 0;
-        transform: translate3d(20px, 0, 0);
-    }
-    50% {
-        opacity: 1;
-        transform: translate3d(-2px, 0, 0);
-    }
-    75% {
-        transform: translate3d(1px, 0, 0);
-    }
-    100% {
-        opacity: 1;
-        transform: translate3d(0, 0, 0);
-    }
-}
-
-.music-item.slide-in {
-    opacity: 0;
-    animation: slideIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.music-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 0;
+    margin: 0;
+    margin-bottom: 0;
+    border-radius: 0;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    position: relative;
 }
 
 body.modern-ui:not(.dark-mode) .music-body {
@@ -1697,9 +1867,11 @@ body.modern-ui:not(.dark-mode) .modern-ui-music-btn:hover {
 }
 
 body.modern-ui:not(.dark-mode) .modern-ui-music-btn.expanded {
-    background: rgba(255,255,255,0.95) !important;
+    background: rgba(255,255,255,0.72) !important;
     border-color: rgba(0,0,0,0.1) !important;
     box-shadow: 0 8px 32px rgba(0,0,0,0.12) !important;
+    backdrop-filter: blur(30px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(30px) saturate(180%) !important;
 }
 
 body.modern-ui:not(.dark-mode) .music-header {
@@ -1708,7 +1880,7 @@ body.modern-ui:not(.dark-mode) .music-header {
 
 body.modern-ui:not(.dark-mode) .music-footer {
     border-top-color: rgba(0,0,0,0.1) !important;
-    background: rgba(255,255,255,0.95) !important;
+    background: rgba(255,255,255,0.72) !important;
 }
 
 body.modern-ui:not(.dark-mode) .music-title {
@@ -1794,15 +1966,72 @@ body.modern-ui:not(.dark-mode) .music-item-delete:hover {
 }
 
 body.modern-ui #settingsModal {
-    display: block;
+    position: static;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    box-sizing: border-box;
+    background: transparent;
     opacity: 1;
-    visibility: hidden;
+    visibility: visible;
     pointer-events: none;
+    contain: layout paint;
+}
+
+body.modern-ui #settingsModal::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+
+body.modern-ui .modern-ui-settings-btn > .modal,
+body.modern-ui .modern-ui-settings-btn > #settingsModal {
+    overflow: hidden;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+body.modern-ui .modern-ui-settings-btn,
+body.modern-ui .modern-ui-settings-btn .btn-content,
+body.modern-ui .modern-ui-settings-btn .settings-flex,
+body.modern-ui .modern-ui-settings-btn .settings-main,
+body.modern-ui .modern-ui-settings-btn .settings-section,
+body.modern-ui .modern-ui-settings-btn .settings-sidebar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    scrollbar-color: transparent transparent;
+}
+
+body.modern-ui .modern-ui-settings-btn::-webkit-scrollbar,
+body.modern-ui .modern-ui-settings-btn .btn-content::-webkit-scrollbar,
+body.modern-ui .modern-ui-settings-btn .settings-flex::-webkit-scrollbar,
+body.modern-ui .modern-ui-settings-btn .settings-main::-webkit-scrollbar,
+body.modern-ui .modern-ui-settings-btn .settings-section::-webkit-scrollbar,
+body.modern-ui .modern-ui-settings-btn .settings-sidebar::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+body.modern-ui #settingsModal::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
 }
 
 body.modern-ui #settingsModal.show {
     opacity: 1;
     visibility: visible;
+    pointer-events: auto;
+}
+
+.modern-ui-settings-btn.expanded #settingsModal {
     pointer-events: auto;
 }
 
@@ -1839,44 +2068,45 @@ body.modern-ui #linkModal.closing {
 }
 
 body.modern-ui #linkModal .modal-content {
-    background: rgba(28,28,32,0.55);
-    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(30,30,40,0.72);
+    border: 1px solid rgba(255,255,255,0.12);
     color: #fff;
     border-radius: 12px;
+    height: auto;
     transform: translate(-50%, -50%);
-    transform-origin: 50% 50%;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.3), 0 0 0 1px rgba(0,0,0,0.35);
-    backdrop-filter: blur(12px) saturate(120%);
-    -webkit-backdrop-filter: blur(12px) saturate(120%);
+    transform-origin: 50% 100%;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
 }
 
 body.modern-ui #linkModal.show .modal-content {
-    animation: linkModalIn 0.5s cubic-bezier(0.34, 1.3, 0.5, 1) both;
+    animation: linkModalIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 body.modern-ui #linkModal.closing .modal-content {
     opacity: 1;
-    animation: linkModalOut 0.3s cubic-bezier(0.5, 0, 0.75, 0) both;
+    animation: linkModalOut 0.3s cubic-bezier(0.4, 0, 0.6, 1) both;
 }
 
 @keyframes linkModalIn {
     from {
-        transform: translate(-50%, -50%) scale(0.86);
+        transform: translate(-50%, 10%) scale(0.72, 0.4);
         opacity: 0;
     }
     to {
-        transform: translate(-50%, -50%) scale(1);
+        transform: translate(-50%, -50%) scale(1, 1);
         opacity: 1;
     }
 }
 
 @keyframes linkModalOut {
     from {
-        transform: translate(-50%, -50%) scale(1);
+        transform: translate(-50%, -50%) scale(1, 1);
         opacity: 1;
     }
     to {
-        transform: translate(-50%, -50%) scale(0.9);
+        transform: translate(-50%, 10%) scale(0.72, 0.4);
         opacity: 0;
     }
 }
@@ -2062,28 +2292,33 @@ body.modern-ui #settingsModal #customBgInput::placeholder {
 }
 
 body.modern-ui #settingsModal .modal-content {
-    background: rgba(28,28,32,0.55);
-    border: 1px solid rgba(255,255,255,0.1);
+    background: transparent;
+    border: none;
     color: #fff;
-    border-radius: 12px;
-    transform: translate(-50%, -50%);
+    border-radius: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    position: static;
+    transform: none;
     transform-origin: 50% 50%;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.45), 0 2px 8px rgba(0,0,0,0.3), 0 0 0 1px rgba(0,0,0,0.35);
-    backdrop-filter: blur(12px) saturate(120%);
-    -webkit-backdrop-filter: blur(12px) saturate(120%);
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
 }
 
 body.modern-ui #settingsModal:not(.show) .modal-content {
-    opacity: 0;
+    opacity: 1;
 }
 
 body.modern-ui #settingsModal.show .modal-content {
-    animation: settingsModalIn 0.5s cubic-bezier(0.34, 1.3, 0.5, 1) both;
+    animation: none;
 }
 
 body.modern-ui #settingsModal.closing .modal-content {
     opacity: 1;
-    animation: settingsModalOut 0.28s cubic-bezier(0.4, 0, 1, 1) both;
+    animation: none;
 }
 
 @keyframes settingsModalIn {
@@ -2112,34 +2347,194 @@ body.modern-ui #settingsModal .settings-section {
     transition: none;
 }
 
+body.modern-ui .modern-ui-settings-btn.animating #settingsModal .settings-section,
+body.modern-ui .modern-ui-settings-btn.animating #settingsModal .settings-main,
+body.modern-ui .modern-ui-settings-btn.animating #settingsModal .settings-flex {
+    overflow: hidden !important;
+}
+
+body.modern-ui #settingsModal .settings-flex {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    align-items: stretch;
+}
+
 body.modern-ui #settingsModal .modal-header {
-    border-bottom: 1px solid rgba(255,255,255,0.1);
+    display: none;
 }
 
 body.modern-ui #settingsModal .modal-title {
     color: #fff;
 }
 
+body.modern-ui #settingsModal .modal-title-hidden {
+    display: none;
+}
+
+body.modern-ui #settingsModal .settings-main {
+    flex: 1;
+    height: 100%;
+    min-height: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    contain: layout paint;
+}
+
+body.modern-ui #settingsModal .settings-main .modal-body {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    min-height: 0;
+    padding: 16px 16px 0 14px;
+    box-sizing: border-box;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    overflow-anchor: none;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    scrollbar-color: transparent transparent;
+}
+
+body.modern-ui #settingsModal .settings-main .modal-body::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    background: transparent !important;
+}
+
 body.modern-ui #settingsModal .settings-sidebar {
-    background: linear-gradient(180deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.02) 100%);
-    border-right: 1px solid rgba(255,255,255,0.08);
+    width: 132px;
+    flex-shrink: 0;
+    padding: 12px 0 12px 0;
+    margin-left: 8px;
+    background: transparent;
+    border: none;
+    border-right: 1px solid rgba(255,255,255,0.1);
 }
 
 body.modern-ui #settingsModal .settings-sidebar ul li {
-    color: rgba(255,255,255,0.7);
+    display: flex;
+    align-items: center;
+    padding: 13px 0 13px 14px;
+    font-size: 1.05rem;
+    font-weight: 400;
+    letter-spacing: 0.02em;
+    color: rgba(255,255,255,0.62);
+    background: transparent;
 }
 
-body.modern-ui #settingsModal .settings-sidebar ul li:hover,
+body.modern-ui #settingsModal .settings-sidebar ul li:hover {
+    background: transparent;
+    color: rgba(255,255,255,0.85);
+}
+
 body.modern-ui #settingsModal .settings-sidebar ul li.active {
-    background: rgba(255,255,255,0.1);
+    background: transparent;
     color: #fff;
+    font-weight: 500;
 }
 
 body.modern-ui #settingsModal .close {
-    color: rgba(255,255,255,0.6);
+    display: none;
 }
 
-body.modern-ui #settingsModal .close:hover {
+body.modern-ui #settingsModal .settings-close {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    right: auto;
+    z-index: 20;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    color: rgba(255,255,255,0.5);
+    cursor: pointer;
+    transition: color 0.2s ease;
+    opacity: 0;
+    visibility: hidden;
+}
+
+body.modern-ui #settingsModal .settings-reload {
+    position: absolute;
+    bottom: 8px;
+    left: 40px;
+    z-index: 20;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: color 0.2s ease;
+    opacity: 0;
+    visibility: hidden;
+}
+
+body.modern-ui #settingsModal .settings-reload .settings-reload-icon {
+    display: block;
+    width: 13px;
+    height: 13px;
+    stroke: rgba(255,255,255,0.5);
+    stroke-width: 1.5;
+    stroke-linecap: butt;
+    fill: none;
+    shape-rendering: geometricPrecision;
+    transition: stroke 0.2s ease;
+}
+
+body.modern-ui #settingsModal .settings-reload:hover .settings-reload-icon {
+    stroke: #fff;
+}
+
+body.modern-ui #settingsModal .settings-close:hover {
+    color: #fff;
+}
+
+body.modern-ui .modern-ui-settings-btn.expanded #settingsModal .settings-close,
+body.modern-ui .modern-ui-settings-btn.expanded #settingsModal .settings-reload {
+    opacity: 1;
+    visibility: visible;
+    animation: settingsCloseFadeIn 0.25s ease 0.05s both;
+}
+
+body.modern-ui .modern-ui-settings-btn:not(.expanded) #settingsModal .settings-close,
+body.modern-ui .modern-ui-settings-btn:not(.expanded) #settingsModal .settings-reload {
+    animation: settingsCloseFadeOut 0.2s ease both;
+}
+
+@keyframes settingsCloseFadeIn {
+    0% {
+        opacity: 0;
+        visibility: hidden;
+    }
+    100% {
+        opacity: 1;
+        visibility: visible;
+    }
+}
+
+@keyframes settingsCloseFadeOut {
+    0% {
+        opacity: 1;
+        visibility: visible;
+    }
+    10% {
+        opacity: 0;
+        visibility: hidden;
+    }
+    100% {
+        opacity: 0;
+        visibility: hidden;
+    }
+}
+
+body.modern-ui #settingsModal .settings-close:hover {
     color: #fff;
 }
 
@@ -2286,6 +2681,8 @@ body:not(.modern-ui) .classic-ui-hide {
     border: 1px solid rgba(255,255,255,0.1);
     box-shadow: 0 0 20px rgba(255,255,255,0.05), inset 0 0 20px rgba(255,255,255,0.03);
     transition: transform 0.3s ease;
+    z-index: 900;
+    pointer-events: auto;
 }
 
 .modern-ui-nav.auto-hide {
@@ -2296,6 +2693,10 @@ body:not(.modern-ui) .classic-ui-hide {
 .hide-settings-btn #settingsBtn {
     opacity: 0.01;
     pointer-events: auto;
+}
+
+.hide-settings-btn #modernUiSettingsBtn.expanded {
+    opacity: 1;
 }
 
 .modern-ui-nav-item {
@@ -2380,13 +2781,15 @@ body:not(.modern-ui) .classic-ui-hide {
 .custom-context-menu {
     display: none;
     position: fixed;
-    background: rgba(30,30,35,0.98);
-    border: 1px solid rgba(255,255,255,0.1);
+    background: rgba(30,30,35,0.72);
+    border: 1px solid rgba(255,255,255,0.12);
     border-radius: 12px;
     padding: 6px 0;
     min-width: 160px;
     z-index: 10000;
     box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
     animation: contextMenuFadeIn 0.15s ease;
 }
 
@@ -2590,6 +2993,14 @@ body.modern-ui:not(.dark-mode) .modern-ui-settings-btn:hover {
     color: rgba(0,0,0,0.9) !important;
 }
 
+body.modern-ui:not(.dark-mode) .modern-ui-settings-btn.expanded {
+    background: rgba(255,255,255,0.72) !important;
+    border-color: rgba(0,0,0,0.1) !important;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12) !important;
+    backdrop-filter: blur(30px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(30px) saturate(180%) !important;
+}
+
 body.modern-ui:not(.dark-mode) .modern-ui-poem {
     color: rgba(0,0,0,0.7) !important;
     text-shadow: none !important;
@@ -2695,8 +3106,40 @@ body.modern-ui:not(.dark-mode) #settingsModal .settings-label {
 }
 
 body.modern-ui:not(.dark-mode) #settingsModal .settings-sidebar {
-    background: linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.08) 100%) !important;
-    border-right-color: rgba(255,255,255,0.4) !important;
+    background: transparent !important;
+    border-right: 1px solid rgba(0,0,0,0.12) !important;
+}
+
+body.modern-ui:not(.dark-mode) #settingsModal .settings-sidebar ul li {
+    color: rgba(0,0,0,0.6) !important;
+}
+
+body.modern-ui:not(.dark-mode) #settingsModal .settings-sidebar ul li:hover {
+    background: transparent !important;
+    color: rgba(0,0,0,0.85) !important;
+}
+
+body.modern-ui:not(.dark-mode) #settingsModal .settings-sidebar ul li.active {
+    background: transparent !important;
+    color: #000 !important;
+}
+
+body.modern-ui:not(.dark-mode) #settingsModal .settings-close,
+body.modern-ui:not(.dark-mode) #settingsModal .settings-reload {
+    color: rgba(0,0,0,0.4) !important;
+}
+
+body.modern-ui:not(.dark-mode) #settingsModal .settings-close:hover,
+body.modern-ui:not(.dark-mode) #settingsModal .settings-reload:hover {
+    color: rgba(0,0,0,0.7) !important;
+}
+
+body.modern-ui:not(.dark-mode) #settingsModal .settings-reload .settings-reload-icon {
+    stroke: rgba(0,0,0,0.4);
+}
+
+body.modern-ui:not(.dark-mode) #settingsModal .settings-reload:hover .settings-reload-icon {
+    stroke: rgba(0,0,0,0.7);
 }
 
 body.modern-ui:not(.dark-mode) #settingsModal .settings-sidebar-item {
@@ -2714,14 +3157,12 @@ body.modern-ui:not(.dark-mode) #settingsModal .settings-sidebar-item.active {
 }
 
 body.modern-ui:not(.dark-mode) #settingsModal .modal-content {
-    background:
-        linear-gradient(180deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.28) 100%),
-        rgba(245,247,250,0.45) !important;
-    border-color: rgba(255,255,255,0.75) !important;
+    background: transparent !important;
+    border-color: transparent !important;
     color: #1a1a2e !important;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06), 0 0 0 1px rgba(255,255,255,0.5) !important;
-    backdrop-filter: blur(12px) saturate(120%);
-    -webkit-backdrop-filter: blur(12px) saturate(120%);
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
 }
 
 body.modern-ui:not(.dark-mode) #settingsModal .modal-header {
@@ -2857,14 +3298,12 @@ body:not(.dark-mode) #settingsModal .md3-seg-btn.active {
 }
 
 body:not(.dark-mode) #linkModal .modal-content {
-    background:
-        linear-gradient(180deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.28) 100%),
-        rgba(245,247,250,0.45);
-    border-color: rgba(255,255,255,0.75);
+    background: rgba(255,255,255,0.72);
+    border-color: rgba(0,0,0,0.1);
     color: #1a1a2e;
-    box-shadow: 0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06), 0 0 0 1px rgba(255,255,255,0.5);
-    backdrop-filter: blur(12px) saturate(120%);
-    -webkit-backdrop-filter: blur(12px) saturate(120%);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
 }
 
 body:not(.dark-mode) #linkModal .modal-header {
@@ -3064,18 +3503,241 @@ body.super-performance-mode .nav-section {
     background-color: var(--container-bg) !important;
 }
 
-body.super-performance-mode .modern-ui-music-btn.expanded,
-body.super-performance-mode .modern-ui-music-footer,
-body.super-performance-mode #linkModal .modal-content,
-body.super-performance-mode #settingsModal .modal-content,
-body.super-performance-mode .modern-ui-nav,
-body.super-performance-mode .modern-ui-search-btn,
-body.super-performance-mode .custom-context-menu {
+body.super-performance-mode .settings-section,
+body.super-performance-mode .settings-flex,
+body.super-performance-mode .settings-main,
+body.super-performance-mode .settings-sidebar {
+    transition: none !important;
+    animation: none !important;
+}
+
+body.super-performance-mode .modern-ui-settings-btn.expanded,
+body.super-performance-mode .modern-ui-settings-btn.expanded #settingsModal,
+body.super-performance-mode #settingsModal {
     background-color: rgba(30, 30, 40, 0.96) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+body.super-performance-mode:not(.dark-mode) .modern-ui-settings-btn.expanded,
+body.super-performance-mode:not(.dark-mode) .modern-ui-settings-btn.expanded #settingsModal,
+body.super-performance-mode:not(.dark-mode) #settingsModal {
+    background-color: rgba(248, 248, 250, 0.96) !important;
+    border-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+body.super-performance-mode .modern-ui-music-btn.expanded,
+body.super-performance-mode .music-footer,
+body.super-performance-mode .music-header {
+    background-color: rgba(30, 30, 40, 0.96) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
 body.super-performance-mode:not(.dark-mode) .modern-ui-music-btn.expanded,
+body.super-performance-mode:not(.dark-mode) .music-footer,
+body.super-performance-mode:not(.dark-mode) .music-header {
+    background-color: rgba(248, 248, 250, 0.96) !important;
+    border-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+body.super-performance-mode .modern-ui-music-btn.expanded .music-footer,
+body.super-performance-mode .modern-ui-settings-btn.expanded #settingsModal .settings-close,
+body.super-performance-mode .modern-ui-settings-btn.expanded #settingsModal .settings-reload {
+    animation: none !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+body.super-performance-mode .modern-ui-settings-btn:not(.expanded) #settingsModal .settings-close,
+body.super-performance-mode .modern-ui-settings-btn:not(.expanded) #settingsModal .settings-reload {
+    animation: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+}
+
+body.super-performance-mode #settingsModal .modal-content {
+    background-color: transparent !important;
+}
+
+body.super-performance-mode #linkModal .modal-content {
+    background-color: rgba(30, 30, 40, 0.96) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    animation: none !important;
+    transform: translate(-50%, -50%) !important;
+    opacity: 1 !important;
+}
+
+body.super-performance-mode:not(.dark-mode) #linkModal .modal-content {
+    background-color: rgba(248, 248, 250, 0.96) !important;
+    border-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+body.super-performance-mode #linkModal.closing .modal-content,
+body.super-performance-mode #linkModal:not(.show):not(.closing) .modal-content {
+    opacity: 0 !important;
+}
+
+body.super-performance-mode #linkModal .modal-content,
+body.super-performance-mode .modern-ui-nav,
+body.super-performance-mode .custom-context-menu,
+body.super-performance-mode .modern-ui-search-btn,
+body.super-performance-mode .update-notice {
+    animation: none !important;
+}
+
+body.super-performance-mode .modern-ui-nav,
+body.super-performance-mode .custom-context-menu {
+    background-color: rgba(30, 30, 40, 0.96) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+body.super-performance-mode:not(.dark-mode) .modern-ui-nav,
+body.super-performance-mode:not(.dark-mode) .custom-context-menu {
+    background-color: rgba(248, 248, 250, 0.96) !important;
+    border-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+body.super-performance-mode .modern-ui-search-btn {
+    background-color: transparent !important;
+}
+
+body.super-performance-mode .update-notice {
+    background-color: rgba(28, 28, 32, 0.96) !important;
+    border-color: rgba(255, 255, 255, 0.12) !important;
+    box-shadow: none !important;
+    transform: none !important;
+}
+
+body.super-performance-mode .update-notice.visible {
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+body.super-performance-mode .update-notice:not(.visible) {
+    opacity: 0 !important;
+    visibility: hidden !important;
+}
+
+body.super-performance-mode .update-notice .update-notice-title {
+    color: #fff !important;
+}
+
+body.super-performance-mode .update-notice .update-notice-msg {
+    color: rgba(255, 255, 255, 0.7) !important;
+}
+
+body.super-performance-mode:not(.dark-mode) .update-notice {
+    background-color: rgba(248, 248, 250, 0.96) !important;
+    border-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+body.super-performance-mode:not(.dark-mode) .update-notice .update-notice-title {
+    color: #1a1a2e !important;
+}
+
+body.super-performance-mode:not(.dark-mode) .update-notice .update-notice-msg {
+    color: rgba(0, 0, 0, 0.55) !important;
+}
+
+body.super-performance-mode .modern-ui-settings-btn,
+body.super-performance-mode .modern-ui-settings-btn .btn-content,
+body.super-performance-mode .modern-ui-settings-btn .btn-icon {
+    transition: none !important;
+}
+
+body.super-performance-mode #linkModal .modal-header,
+body.super-performance-mode #settingsModal .modal-header,
+body.super-performance-mode .music-header {
+    border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+body.super-performance-mode:not(.dark-mode) #linkModal .modal-header,
+body.super-performance-mode:not(.dark-mode) #settingsModal .modal-header,
+body.super-performance-mode:not(.dark-mode) .music-header {
+    border-bottom-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+body.super-performance-mode #linkModal .modal-footer,
+body.super-performance-mode #settingsModal .modal-footer,
+body.super-performance-mode .music-footer {
+    border-top-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+body.super-performance-mode:not(.dark-mode) #linkModal .modal-footer,
+body.super-performance-mode:not(.dark-mode) #settingsModal .modal-footer,
+body.super-performance-mode:not(.dark-mode) .music-footer {
+    border-top-color: rgba(0, 0, 0, 0.08) !important;
+}
+
+body.super-performance-mode:not(.dark-mode) .modern-ui-search-box,
+body.super-performance-mode:not(.dark-mode) .modern-ui-search-box:hover,
+body.super-performance-mode:not(.dark-mode) .modern-ui-search-box:focus-within,
+body.super-performance-mode:not(.dark-mode) .modern-ui-nav,
+body.super-performance-mode:not(.dark-mode) .modern-ui-nav-item,
+body.super-performance-mode:not(.dark-mode) .modern-ui-nav-add,
+body.super-performance-mode:not(.dark-mode) .modern-ui-engine-btn,
+body.super-performance-mode:not(.dark-mode) .modern-ui-settings-btn.expanded,
+body.super-performance-mode:not(.dark-mode) .modern-ui-music-btn.expanded,
+body.super-performance-mode:not(.dark-mode) .custom-context-menu,
 body.super-performance-mode:not(.dark-mode) #linkModal .modal-content,
-body.super-performance-mode:not(.dark-mode) #settingsModal .modal-content {
-    background-color: rgba(255, 255, 255, 0.97) !important;
+body.super-performance-mode:not(.dark-mode) #linkModal input,
+body.super-performance-mode:not(.dark-mode) #linkModal input:focus,
+body.super-performance-mode:not(.dark-mode) #linkModal .btn,
+body.super-performance-mode:not(.dark-mode) .update-notice,
+body.super-performance-mode:not(.dark-mode) .toast,
+body.super-performance-mode .modern-ui-search-box,
+body.super-performance-mode .modern-ui-search-box:hover,
+body.super-performance-mode .modern-ui-search-box:focus-within,
+body.super-performance-mode .modern-ui-nav,
+body.super-performance-mode .modern-ui-nav-item,
+body.super-performance-mode .modern-ui-nav-add,
+body.super-performance-mode .modern-ui-engine-btn,
+body.super-performance-mode .modern-ui-settings-btn.expanded,
+body.super-performance-mode .modern-ui-music-btn.expanded,
+body.super-performance-mode .custom-context-menu,
+body.super-performance-mode #linkModal .modal-content,
+body.super-performance-mode #linkModal input,
+body.super-performance-mode #linkModal input:focus,
+body.super-performance-mode #linkModal .btn,
+body.super-performance-mode .update-notice,
+body.super-performance-mode .toast {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    transition: none !important;
+    animation: none !important;
+}
+
+body.super-performance-mode:not(.dark-mode) .modern-ui-search-box,
+body.super-performance-mode:not(.dark-mode) .modern-ui-search-box:hover,
+body.super-performance-mode:not(.dark-mode) .modern-ui-search-box:focus-within,
+body.super-performance-mode:not(.dark-mode) .modern-ui-nav,
+body.super-performance-mode:not(.dark-mode) .toast {
+    background-color: rgba(248, 248, 250, 0.96) !important;
+    border-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+body.super-performance-mode:not(.dark-mode) .modern-ui-settings-btn.expanded,
+body.super-performance-mode:not(.dark-mode) .modern-ui-music-btn.expanded {
+    background-color: rgba(248, 248, 250, 0.96) !important;
+    border-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+body.super-performance-mode:not(.dark-mode) .modern-ui-nav-item,
+body.super-performance-mode:not(.dark-mode) .modern-ui-nav-add,
+body.super-performance-mode:not(.dark-mode) .modern-ui-engine-btn,
+body.super-performance-mode:not(.dark-mode) #linkModal input,
+body.super-performance-mode:not(.dark-mode) #linkModal .btn {
+    background-color: rgba(0, 0, 0, 0.05) !important;
+    border-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+body.super-performance-mode:not(.dark-mode) .modern-ui-engine-btn.active,
+body.super-performance-mode:not(.dark-mode) #linkModal .btn-primary {
+    background-color: rgba(0, 0, 0, 0.12) !important;
+    border-color: rgba(0, 0, 0, 0.18) !important;
+}
+
+body.super-performance-mode:not(.dark-mode) .modern-ui-search-box {
+    border-color: rgba(0, 0, 0, 0.12) !important;
 }
